@@ -31,3 +31,9 @@ class InventoryPage(BasePage):
     def ordenar(self, opcion: str):
         # opcion es el texto visible, por ejemplo "Name (Z to A)"
         self.desplegable_orden.select_option(label=opcion)
+
+    # EJEMPLO MAL (solo para la exposicion): un expect dentro del Page Object.
+    # El Page Object decide que esta bien y que no, y eso le toca al test.
+    def comprobar_primer_producto(self, nombre: str):
+        from playwright.sync_api import expect  # import aqui abajo para no tocar el codigo de arriba
+        expect(self.nombres_productos.first).to_have_text(nombre)
