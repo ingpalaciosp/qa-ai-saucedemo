@@ -111,16 +111,18 @@ def test_tc_sort_004_ejemplo_selector_en_el_test(page: Page, iniciar_sesion):
     page.locator('[data-test="product-sort-container"]').select_option(label="Name (A to Z)")
 
     expect(page.locator('[data-test="inventory-item-name"]').first).to_have_text("Sauce Labs Backpack")
+    expect(page.locator('[data-test="inventory-item-name"]').last).to_have_text("Test.allTheThings() T-Shirt (Red)")
 
 
 # BIEN: el selector vive en el Page Object (pages/inventory_page.py).
-# El test solo dice QUE hace; si cambia el data-test, lo cambio en un solo sitio.
+
 def test_tc_sort_004_ejemplo_selector_en_page_object(page: Page, iniciar_sesion):
     inventario = iniciar_sesion()
     inventario.ordenar("Name (Z to A)")
     inventario.ordenar("Name (A to Z)")
 
     expect(inventario.nombres_productos.first).to_have_text("Sauce Labs Backpack")
+    expect(inventario.nombres_productos.last).to_have_text("Test.allTheThings() T-Shirt (Red)")
 
 # ---------------------------------------------------------------------
 # EJEMPLO: un expect DENTRO del Page Object (lo que mi norma 3 prohibe)
@@ -128,7 +130,7 @@ def test_tc_sort_004_ejemplo_selector_en_page_object(page: Page, iniciar_sesion)
 
 # MAL: el expect esta escondido en pages/inventory_page.py.
 # Leyendo el test no se ve QUE comprueba: hay que abrir el Page Object.
-def test_tc_sort_004_ejemplo_expect_en_page_object(page: Page, iniciar_sesion):
+def test_tc_sort_004_ejemplo_expect_en_page_object(page: Page, iniciar_sesion): 
     inventario = iniciar_sesion()
     inventario.ordenar("Name (Z to A)")
     inventario.ordenar("Name (A to Z)")
@@ -143,3 +145,4 @@ def test_tc_sort_004_ejemplo_expect_en_el_test(page: Page, iniciar_sesion):
     inventario.ordenar("Name (A to Z)")
 
     expect(inventario.nombres_productos.first).to_have_text("Sauce Labs Backpack")
+    expect(inventario.nombres_productos.last).to_have_text("Test.allTheThings() T-Shirt (Red)")
