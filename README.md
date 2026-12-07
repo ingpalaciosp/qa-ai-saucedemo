@@ -16,6 +16,7 @@ acierta y dónde se equivoca, y automatizo solo los casos cuyo resultado esperad
 | [`CLAUDE.md`](CLAUDE.md) | Las normas del framework que sigue la IA (Claude Code) al escribir código |
 | [`scripts/revisar_reglas_qa.py`](scripts/revisar_reglas_qa.py) | Linter de esas normas en el CI: selectores en los tests, selectores frágiles, aserciones en los Page Objects, esperas fijas, tests sin aserción, sin Id de caso o saltados (skip) y Page Objects que no heredan de `BasePage` |
 | [`ruff.toml`](ruff.toml) | Configuración de Ruff, el linter general de Python: imports sin usar, errores típicos, orden de imports |
+| [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Comprobaciones antes de cada commit: normas, Ruff, contraseñas o tokens, YAML y archivos grandes |
 | [`.github/workflows/`](.github/workflows/tests.yml) | CI: revisa las normas y el código con Ruff, y ejecuta los tests en cada push y PR |
 | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/bug.md) | Plantilla para reportar bugs con el mismo formato |
 | [`docs/`](docs/) | Estructura del proyecto, flujo de bugs y revisiones |
@@ -98,6 +99,12 @@ tests: si algo no las cumple, el pipeline falla en segundos y dice el archivo, l
 En local: `python scripts/revisar_reglas_qa.py`. Además, [Ruff](ruff.toml) revisa la higiene general del código
 (imports sin usar, errores típicos, orden de imports): `python -m ruff check .`.
 
+**Antes de cada commit:** un hook de [pre-commit](.pre-commit-config.yaml) ejecuta las normas y Ruff, y además
+comprueba que no se suba ninguna contraseña o token (detect-secrets), que los YAML estén bien escritos y que no
+se añadan archivos grandes (trazas, capturas, informes). Así el fallo aparece en local, antes del push. Solo
+lleva comprobaciones rápidas: los tests se ejecutan en el CI, que sigue siendo la red de seguridad porque el
+hook se puede saltar.
+
 | Archivo | Casos automatizados |
 |---|---|
 | [`tests/test_login.py`](tests/test_login.py) | TC-LOGIN-001 a 009 (el 009 marcado como fallo esperado por un bug conocido, issue #1) |
@@ -118,6 +125,7 @@ En el CI viene del secret `SAUCE_PASSWORD` del repositorio.
 ```bash
 pip install -r requirements.txt
 python -m playwright install chromium
+python -m pre_commit install    # activa las comprobaciones antes de cada commit (una vez)
 cp .env.example .env    # en Windows: copy .env.example .env
 pytest -v
 ```

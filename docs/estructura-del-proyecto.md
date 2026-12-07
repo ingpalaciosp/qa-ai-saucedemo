@@ -52,6 +52,7 @@ saucedemo/
 │
 ├── pytest.ini                  ⚙️ Configuración de pytest
 ├── ruff.toml                   🧽 Configuración de Ruff (linter general)
+├── .pre-commit-config.yaml     🚦 Comprobaciones antes de cada commit
 ├── requirements.txt            📦 Lista de "compras" (librerías)
 ├── README.md                   🪪 La portada del proyecto
 ├── .gitignore                  🚫 Lo que git no debe guardar
@@ -216,7 +217,15 @@ Severidad, Prioridad y Módulo se añaden a mano. El flujo completo está en `do
 | `README.md` | La **portada** del proyecto en GitHub. Explica qué es y muestra tus resultados. |
 | `.gitignore` | La lista de cosas que **git no debe guardar**, porque se generan solas o son privadas. |
 | `.env.example` | La **plantilla** de las variables de entorno: tiene el nombre `SAUCE_PASSWORD` sin su valor. Se copia como `.env` (privado, en `.gitignore`) y ahí se escribe la contraseña. |
+| `.pre-commit-config.yaml` | Las **comprobaciones que se ejecutan solas antes de cada commit**: las normas del framework, Ruff, que no haya contraseñas ni tokens (detect-secrets), que los YAML estén bien escritos y que no se añadan archivos grandes. Si algo falla, el commit se cancela y se ve qué arreglar. Se activa una vez con `python -m pre_commit install`. |
 | `.gitattributes` | Obliga a guardar todos los archivos de texto con finales de línea **LF**, igual que el CI en Linux. Así Windows no cambia los finales de línea y no aparecen cambios "fantasma". |
+
+> 💡 **¿Qué es un hook?** Un script que Git ejecuta solo en un momento concreto, aquí justo antes de guardar
+> un commit. Si encuentra un problema, Git cancela el commit. Es como revisar la maleta antes de salir de casa:
+> el CI sería el control del aeropuerto, que sigue estando, pero es mejor no llegar ahí con el problema.
+>
+> Si un aviso de contraseña es un falso positivo (por ejemplo, la contraseña falsa de los tests de error),
+> la línea se marca con `# pragma: allowlist secret` y se explica el motivo en la línea de arriba.
 
 > 💡 **¿Qué es una traza?** Una "grabación" paso a paso de lo que hizo el test.
 > Si falla, la abres con `playwright show-trace` y ves exactamente qué pasó.
