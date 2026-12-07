@@ -109,20 +109,33 @@ saucedemo/
 | `conftest.py` | Un archivo **especial** de pytest. Contiene las **fixtures** compartidas. |
 
 > 💡 **¿Qué es una fixture?** Es un "ayudante" que prepara algo antes del test y se lo entrega listo.
-> Tu `conftest.py` tiene seis:
+> Tu `conftest.py` tiene estas:
 >
 > - `url_login`: la dirección de la página de login.
 > - `url_inventario`: la dirección de la página de productos.
 > - `login_page`: crea la página de login y la abre, así el test empieza ya en el login.
-> - `iniciar_sesion`: inicia sesión (con el usuario estándar si no se indica otro) y deja al test en el inventario.
-> - `carrito_a`: inicia sesión, añade "Sauce Labs Backpack" y "Sauce Labs Bike Light" y deja al test en el carrito.
+> - `iniciar_sesion`: inicia sesión por el formulario (con el usuario estándar si no se indica otro) y deja al test en el inventario. La usan los tests de login.
+> - `sesion_estandar`: inicia sesión **una sola vez** por el formulario y guarda la sesión (la cookie) en memoria.
+> - `inventario`: le pone esa cookie al navegador del test y lo deja en el inventario, sin pasar por el formulario.
+> - `carrito_a`: parte de `inventario`, añade "Sauce Labs Backpack" y "Sauce Labs Bike Light" y deja al test en el carrito.
 > - `paso_1_carrito_a` y `paso_2_carrito_a`: avanzan desde el Carrito A hasta el paso 1 o el paso 2 del checkout.
 >
 > Lo que pongas en `conftest.py` lo pueden usar **todos** los tests sin importarlo. Pytest lo encuentra solo.
 
-> 💡 **Fixtures encadenadas:** `paso_2_carrito_a` usa `paso_1_carrito_a`, que usa `carrito_a`, que usa `iniciar_sesion`.
+> 💡 **Fixtures encadenadas:** `paso_2_carrito_a` usa `paso_1_carrito_a`, que usa `carrito_a`, que usa `inventario`.
 > Cada una da un paso más, como las precondiciones de `casos/checkout.md`.
 > Así un test que necesita estar en el paso 2 solo pide `paso_2_carrito_a`, y pytest prepara todo lo anterior.
+
+> 💡 **¿Por qué no todos los tests pasan por el formulario de login?** Cada test abre un navegador nuevo,
+> así que empieza sin sesión. En vez de rellenar el formulario en cada test, `sesion_estandar` entra una vez
+> (`scope="session"`) y guarda la cookie con `storage_state()`. Después, `inventario` se la pone a cada navegador nuevo.
+> - Los tests siguen siendo independientes: cada uno tiene su navegador limpio.
+> - Son más rápidos, porque el formulario se rellena una vez en vez de una por test.
+> - El formulario solo se prueba en `test_login.py`. Si el login se rompe, fallan los tests de login
+>   y se ve enseguida dónde está el problema.
+>
+> La cookie de SauceDemo dura 10 minutos, más que lo que tardan los tests. La sesión se guarda en memoria,
+> no en un archivo, así que no hay nada que se pueda subir a GitHub por error.
 
 ---
 
