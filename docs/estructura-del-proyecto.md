@@ -120,6 +120,7 @@ saucedemo/
 > - `inventario`: le pone esa cookie al navegador del test y lo deja en el inventario, sin pasar por el formulario.
 > - `carrito_a`: parte de `inventario`, añade "Sauce Labs Backpack" y "Sauce Labs Bike Light" y deja al test en el carrito.
 > - `paso_1_carrito_a` y `paso_2_carrito_a`: avanzan desde el Carrito A hasta el paso 1 o el paso 2 del checkout.
+> - `comprador`: inventa con **Faker** un nombre, un apellido y un código postal válidos, en español, para el paso 1 del checkout.
 >
 > Lo que pongas en `conftest.py` lo pueden usar **todos** los tests sin importarlo. Pytest lo encuentra solo.
 
@@ -138,6 +139,16 @@ saucedemo/
 > La cookie de SauceDemo dura 10 minutos, más que lo que tardan los tests. La sesión se guarda en memoria,
 > no en un archivo, así que no hay nada que se pueda subir a GitHub por error.
 
+> 💡 **¿Por qué el comprador es inventado?** Faker es una librería que inventa datos realistas. Cada ejecución
+> usa un comprador distinto, así los tests no dependen de un nombre concreto y se ve que cualquier dato válido sirve.
+> - **La semilla** decide qué datos inventa Faker. Sale al principio de la salida de pytest:
+>   `Semilla de Faker: 54338 (para repetir los mismos datos: FAKER_SEED=54338)`.
+> - **Si un test falla**, pytest enseña el comprador que usó ("Captured stdout"). Para repetir exactamente los mismos
+>   datos: en PowerShell `$env:FAKER_SEED=54338; pytest` y en bash `FAKER_SEED=54338 pytest`.
+>   En PowerShell la variable se queda puesta en esa terminal: se quita con `Remove-Item Env:FAKER_SEED`.
+> - **Los casos negativos y de límites** (campo vacío, código postal con letras…) llevan datos **fijos**:
+>   ahí el valor exacto es lo que se prueba, así que no puede ser aleatorio.
+
 ---
 
 ## 🥫 `data/`: los datos de prueba
@@ -147,7 +158,7 @@ saucedemo/
 | Archivo | Qué hace |
 |---|---|
 | `usuarios.py` | Los usuarios de SauceDemo, la contraseña y los mensajes de error, cada uno con un nombre claro como `ERROR_USUARIO_BLOQUEADO`. |
-| `checkout.py` | Los datos del checkout: el comprador de referencia (`Alicia`, `Palacios`, `28001`), los productos del Carrito A con su precio, los títulos de cada paso y el mensaje de error al entrar sin sesión. |
+| `checkout.py` | Los datos del checkout: los productos del Carrito A con su precio, los títulos de cada paso y el mensaje de error al entrar sin sesión. |
 | `__init__.py` | Igual que en `pages/`: convierte la carpeta en paquete para poder importarla. |
 
 > 💡 **¿Por qué separarlo?** Si mañana cambia un mensaje de error, lo cambias **en un solo lugar**

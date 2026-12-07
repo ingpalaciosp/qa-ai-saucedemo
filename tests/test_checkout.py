@@ -2,11 +2,8 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from data.checkout import (
-    APELLIDO,
     CARRITO_A,
-    CODIGO_POSTAL,
     ERROR_SIN_SESION,
-    NOMBRE,
     TITULO_CONFIRMACION,
     TITULO_PASO_1,
     TITULO_RESUMEN,
@@ -29,16 +26,18 @@ def test_tc_checkout_001_entrar_al_checkout_con_productos(page: Page, base_url, 
     expect(paso_1.titulo).to_have_text(TITULO_PASO_1)
 
 
-def test_tc_checkout_004_continuar_con_datos_validos(page: Page, base_url, paso_1_carrito_a: CheckoutStepOnePage):
-    paso_1_carrito_a.continuar(NOMBRE, APELLIDO, CODIGO_POSTAL)
+def test_tc_checkout_004_continuar_con_datos_validos(
+    page: Page, base_url, paso_1_carrito_a: CheckoutStepOnePage, comprador
+):
+    paso_1_carrito_a.continuar(comprador.nombre, comprador.apellido, comprador.codigo_postal)
 
     resumen = CheckoutStepTwoPage(page)
     expect(page).to_have_url(base_url + CheckoutStepTwoPage.RUTA)
     expect(resumen.titulo).to_have_text(TITULO_RESUMEN)
 
 
-def test_tc_checkout_018_productos_del_resumen(page: Page, paso_1_carrito_a: CheckoutStepOnePage):
-    paso_1_carrito_a.continuar(NOMBRE, APELLIDO, CODIGO_POSTAL)
+def test_tc_checkout_018_productos_del_resumen(page: Page, paso_1_carrito_a: CheckoutStepOnePage, comprador):
+    paso_1_carrito_a.continuar(comprador.nombre, comprador.apellido, comprador.codigo_postal)
 
     resumen = CheckoutStepTwoPage(page)
     expect(resumen.etiqueta_cantidad).to_have_text("QTY")
