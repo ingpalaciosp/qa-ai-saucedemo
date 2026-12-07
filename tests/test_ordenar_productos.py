@@ -1,9 +1,10 @@
 import pytest
 from playwright.sync_api import Page, expect
 
+from pages.inventory_page import InventoryPage
 
-def test_tc_sort_004_ordenar_por_nombre_a_z(page: Page, iniciar_sesion):
-    inventario = iniciar_sesion()
+
+def test_tc_sort_004_ordenar_por_nombre_a_z(page: Page, inventario: InventoryPage):
     inventario.ordenar("Name (Z to A)")
     inventario.ordenar("Name (A to Z)")
 
@@ -28,8 +29,7 @@ def test_tc_sort_004_ordenar_por_nombre_a_z(page: Page, iniciar_sesion):
         ),
     ],
 )
-def test_ordenar_productos(page: Page, iniciar_sesion, opcion, primero, ultimo):
-    inventario = iniciar_sesion()
+def test_ordenar_productos(page: Page, inventario: InventoryPage, opcion, primero, ultimo):
     inventario.ordenar(opcion)
 
     expect(inventario.nombres_productos.first).to_have_text(primero)
