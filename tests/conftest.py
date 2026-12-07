@@ -1,13 +1,44 @@
+import os
+import random
+from typing import NamedTuple
+
 import pytest
+from faker import Faker
 from playwright.sync_api import Browser, Page
 
-from data.checkout import APELLIDO, CARRITO_A, CODIGO_POSTAL, NOMBRE
+from data.checkout import CARRITO_A
 from data.usuarios import PASSWORD, USUARIO_ESTANDAR
 from pages.cart_page import CartPage
 from pages.checkout_step_one_page import CheckoutStepOnePage
 from pages.checkout_step_two_page import CheckoutStepTwoPage
 from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
+
+# Semilla de Faker: decide qué datos inventa. Cambia en cada ejecución, salvo que se fije con FAKER_SEED.
+# Si un test falla, se repite con la misma semilla y salen exactamente los mismos datos.
+SEMILLA_FAKER = int(os.getenv("FAKER_SEED") or random.randrange(100_000))
+
+
+def pytest_report_header() -> str:
+    """Muestra la semilla al principio de la salida de pytest."""
+    return f"Semilla de Faker: {SEMILLA_FAKER} (para repetir los mismos datos: FAKER_SEED={SEMILLA_FAKER})"
+
+
+class Comprador(NamedTuple):
+    nombre: str
+    apellido: str
+    codigo_postal: str
+
+
+@pytest.fixture
+def comprador(request: pytest.FixtureRequest) -> Comprador:
+    """Datos válidos del comprador inventados por Faker, en español."""
+    fake = Faker("es_ES")
+    # Semilla + nombre del test: cada test tiene sus datos, y se repiten aunque se ejecute solo ese test
+    fake.seed_instance(f"{SEMILLA_FAKER}-{request.node.nodeid}")
+    datos = Comprador(fake.first_name(), fake.last_name(), fake.postcode())
+    print(f"Comprador: {datos}")  # pytest lo enseña si el test falla
+    return datos
 
 
 @pytest.fixture
@@ -90,7 +121,9 @@ def paso_1_carrito_a(page: Page, carrito_a: CartPage) -> CheckoutStepOnePage:
 
 
 @pytest.fixture
-def paso_2_carrito_a(page: Page, paso_1_carrito_a: CheckoutStepOnePage) -> CheckoutStepTwoPage:
-    """Paso 2 con Carrito A: datos válidos de referencia escritos; deja al test en /checkout-step-two.html."""
-    paso_1_carrito_a.continuar(NOMBRE, APELLIDO, CODIGO_POSTAL)
+def paso_2_carrito_a(
+    page: Page, paso_1_carrito_a: CheckoutStepOnePage, comprador: Comprador
+) -> CheckoutStepTwoPage:
+    """Paso 2 con Carrito A: datos válidos del comprador escritos; deja al test en /checkout-step-two.html."""
+    paso_1_carrito_a.continuar(comprador.nombre, comprador.apellido, comprador.codigo_postal)
     return CheckoutStepTwoPage(page)

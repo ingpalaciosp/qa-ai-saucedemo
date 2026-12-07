@@ -3,7 +3,7 @@
 ## Datos y estados de partida
 
 - URL: `https://www.saucedemo.com` · Usuario: `standard_user` / `secret_sauce`
-- Datos válidos de referencia: "First Name" `Alicia`, "Last Name" `Palacios`, "Zip/Postal Code" `28001`. Todos los casos los usan salvo en el dato que se está probando.
+- Datos válidos de referencia: "First Name" `Alicia`, "Last Name" `Palacios`, "Zip/Postal Code" `28001`. Todos los casos los usan salvo en el dato que se está probando. En los tests automatizados, estos datos válidos los inventa Faker en cada ejecución (fixture `comprador` de `tests/conftest.py`); los datos de los casos negativos y de límites siguen siendo fijos.
 - **Carrito A**: sesión iniciada y carrito con solo "Sauce Labs Backpack" (`$29.99`) y "Sauce Labs Bike Light" (`$9.99`); el icono del carrito muestra `2`.
 - **Carrito B**: sesión iniciada y carrito con solo "Sauce Labs Onesie" (`$7.99`); el icono del carrito muestra `1`.
 - **Carrito C**: sesión iniciada y carrito con los seis productos: "Sauce Labs Backpack" (`$29.99`), "Sauce Labs Bike Light" (`$9.99`), "Sauce Labs Bolt T-Shirt" (`$15.99`), "Sauce Labs Fleece Jacket" (`$49.99`), "Sauce Labs Onesie" (`$7.99`) y "Test.allTheThings() T-Shirt (Red)" (`$15.99`); el icono del carrito muestra `6`.

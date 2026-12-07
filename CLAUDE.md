@@ -6,7 +6,7 @@ Portafolio de QA sobre Sauce Demo: casos de prueba en Markdown y automatización
 
 - `casos/`: casos de prueba. Se escriben y revisan con la skill `casos-de-prueba`.
 - `pages/`: un Page Object por pantalla. Todos heredan de `BasePage` (CI).
-- `data/`: datos de prueba (usuarios, textos esperados).
+- `data/`: datos de prueba (usuarios, textos esperados). Los datos válidos del comprador los inventa Faker en la fixture `comprador`; los de casos negativos y de límites van fijos.
 - `tests/`: los tests. Las fixtures compartidas están en `tests/conftest.py`.
 - `scripts/revisar_reglas_qa.py`: linter que comprueba las normas marcadas con (CI). Se ejecuta en el CI antes de los tests. Una excepción justificada se marca al final de la línea con `# norma-ok: <motivo>`.
 - `ruff.toml`: configuración de Ruff, el linter general de Python. Se ejecuta en el CI después de instalar las dependencias.

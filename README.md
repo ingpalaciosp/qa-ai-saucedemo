@@ -89,6 +89,9 @@ las personas como la IA. Sus reglas principales:
 
 Python + pytest + Playwright, con Page Object Model (una clase por pantalla en `pages/`), datos separados
 (`data/`) y las precondiciones de los casos como fixtures de pytest (`tests/conftest.py`).
+Los datos válidos del comprador del checkout los inventa [Faker](https://faker.readthedocs.io/) en cada ejecución,
+con una semilla que se muestra al empezar para poder repetir cualquier fallo (`FAKER_SEED=<semilla>`); los casos
+negativos y de límites usan datos fijos.
 Se ejecutan en GitHub Actions en cada push y PR, con informe HTML y trazas de los fallos.
 
 **Normas del framework con guardarraíl:** [`CLAUDE.md`](CLAUDE.md) le dice a la IA cómo escribir el código

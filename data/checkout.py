@@ -1,9 +1,8 @@
 """Datos de prueba del checkout de SauceDemo (ver "Datos y estados de partida" en casos/checkout.md)."""
 
-# Datos válidos de referencia del comprador
-NOMBRE = "Alicia"
-APELLIDO = "Palacios"
-CODIGO_POSTAL = "28001"
+# Los datos válidos del comprador (nombre, apellido, código postal) no están aquí:
+# los inventa Faker en la fixture "comprador" de tests/conftest.py.
+# Los datos de los casos negativos y de límites sí van fijos, porque el valor es lo que se prueba.
 
 # Carrito A: id del producto (parte final del data-test "add-to-cart-..."), nombre y precio
 CARRITO_A = [

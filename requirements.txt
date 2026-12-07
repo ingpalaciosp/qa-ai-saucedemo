@@ -4,4 +4,5 @@ pytest-html==4.2.0
 pre-commit==4.7.0
 playwright==1.64.0
 python-dotenv==1.2.4
+faker==40.69.0
 ruff==0.17.5
