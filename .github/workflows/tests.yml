@@ -10,6 +10,11 @@ on:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    # Imagen oficial de Playwright: ya trae Chromium y sus librerías, así no hay que instalarlos en cada ejecución.
+    # Su versión tiene que ser la misma que la de playwright en requirements.txt (si no, no encuentra el navegador).
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.64.0-noble
+      options: --user 1001 # el usuario de GitHub, no el administrador (como en el ejemplo oficial de Playwright)
     steps:
       - name: Descargar el código
         uses: actions/checkout@v7
@@ -30,9 +35,6 @@ jobs:
       # Higiene general del código: imports sin usar, errores típicos, orden de imports
       - name: Revisar el código con Ruff
         run: ruff check .
-
-      - name: Instalar el navegador
-        run: python -m playwright install --with-deps chromium
 
       - name: Ejecutar los tests
         env:

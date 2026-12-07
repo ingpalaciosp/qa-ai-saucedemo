@@ -167,6 +167,15 @@ saucedemo/
 > 💡 **CI (Integración Continua)** es como tener un compañero que, cada vez que alguien cambia algo,
 > prueba todo y avisa si se rompió.
 
+Todo se ejecuta dentro de la **imagen oficial de Playwright** (`mcr.microsoft.com/playwright/python`), que ya trae Chromium y las librerías que necesita.
+
+> 💡 **¿Qué es una imagen de Docker?** Una máquina ya preparada, con todo instalado, que se descarga y se usa tal cual.
+> Antes el CI instalaba el navegador en cada ejecución y tardaba unos 3 minutos solo en eso.
+> Con la imagen, ese paso desaparece.
+>
+> ⚠️ La versión de la imagen (`v1.64.0`) tiene que ser **la misma** que la de `playwright` en `requirements.txt`.
+> Si se actualiza una, hay que actualizar la otra, o Playwright no encuentra el navegador.
+
 El archivo indica los pasos:
 
 1. Descargar el código.
@@ -174,9 +183,8 @@ El archivo indica los pasos:
 3. Revisar las normas del framework (`scripts/revisar_reglas_qa.py`). Va antes de instalar nada, así que si algo no cumple las normas, el CI falla en segundos.
 4. Instalar las librerías (`requirements.txt`).
 5. Revisar el código con Ruff (`ruff check .`): imports sin usar, errores típicos de Python y orden de los imports.
-6. Instalar el navegador Chromium.
-7. Ejecutar los tests.
-8. Guardar el informe, y las trazas y capturas si algo falló.
+6. Ejecutar los tests.
+7. Guardar el informe, y las trazas y capturas si algo falló.
 
 > 💡 El punto al inicio de `.github` significa que es una carpeta **oculta**.
 > Es normal en carpetas de configuración.
