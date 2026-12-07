@@ -1,0 +1,48 @@
+# Comprobaciones que se ejecutan solas antes de cada commit (pre-commit).
+# Se activan una vez en cada copia del repo con: python -m pre_commit install
+# Solo van comprobaciones rápidas: los tests necesitan navegador y se ejecutan en el CI.
+# El CI sigue siendo la red de seguridad, porque el hook se puede saltar con --no-verify.
+#
+# Los hooks de archivos y secretos se lanzan con "python -m ..." en vez de con sus .exe:
+# el Control inteligente de aplicaciones de Windows bloquea los .exe sin firma que instala pre-commit,
+# y python.exe sí está firmado. Así funciona en Windows, en Mac y en Linux igual.
+repos:
+  # Archivos: YAML bien escrito (el CI no arranca si tests.yml está mal) y nada de archivos
+  # grandes, como trazas, capturas o informes de los tests
+  - repo: local
+    hooks:
+      - id: check-yaml
+        name: YAML bien escrito
+        entry: python -m pre_commit_hooks.check_yaml
+        language: python
+        additional_dependencies: [pre-commit-hooks==6.0.0]
+        types: [yaml]
+      - id: check-added-large-files
+        name: Sin archivos grandes
+        entry: python -m pre_commit_hooks.check_added_large_files
+        language: python
+        additional_dependencies: [pre-commit-hooks==6.0.0]
+        stages: [pre-commit]
+
+      # Secretos: que ninguna contraseña ni token llegue a GitHub (norma 11 de CLAUDE.md)
+      - id: detect-secrets
+        name: Sin contraseñas ni tokens
+        entry: python -m detect_secrets.pre_commit_hook
+        language: python
+        additional_dependencies: [detect-secrets==1.5.0]
+
+  # Código: Ruff, con la misma versión que en requirements.txt
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.5
+    hooks:
+      - id: ruff-check
+
+  # Normas propias del framework (las marcadas con (CI) en CLAUDE.md)
+  - repo: local
+    hooks:
+      - id: revisar-reglas-qa
+        name: Normas del framework
+        entry: python scripts/revisar_reglas_qa.py
+        language: python
+        pass_filenames: false # el script revisa todo el proyecto de una vez
+        types: [python] # solo si el commit lleva archivos .py
